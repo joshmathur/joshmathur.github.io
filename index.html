@@ -1,669 +1,175 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <title>Josh Mathur</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Josh Mathur – software engineer, researcher, builder." />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Syne:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --bg:          #0a0a0a;
-      --bg-card:     #111111;
-      --bg-hover:    #181818;
-      --border:      #222222;
-      --border-soft: #1a1a1a;
-      --text:        #e8e6e0;
-      --muted:       #555552;
-      --muted-mid:   #888884;
-      --accent:      #7eb8f7;
-      --accent-dim:  #2a4a6b;
-      --font-display:"IBM Plex Mono", monospace;
-      --font-sans:   "Syne", system-ui, sans-serif;
-      --font-mono:   "JetBrains Mono", "Fira Code", monospace;
-      --nav-h:       60px;
-      --max-w:       1080px;
-      --pad:         24px;
-      --radius:      4px;
-    }
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
-    body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: var(--font-sans);
-      font-size: 15px;
-      line-height: 1.6;
-      -webkit-font-smoothing: antialiased;
-    }
-    a { color: inherit; text-decoration: none; }
-    button { font-family: inherit; cursor: pointer; background: none; border: none; }
-    img { display: block; max-width: 100%; }
-    .wrap { max-width: var(--max-w); margin: 0 auto; padding: 0 var(--pad); }
-
-    /* NAV */
-    nav {
-      position: sticky; top: 0; z-index: 10;
-      height: var(--nav-h);
-      border-bottom: 1px solid var(--border-soft);
-      background: rgba(10,10,10,0.95);
-      backdrop-filter: blur(8px);
-      opacity: 0;
-      animation: navFade 0.4s ease 0.1s forwards;
-    }
-    @keyframes navFade { to { opacity: 1; } }
-    .nav-inner { height: 100%; display: flex; align-items: center; justify-content: space-between; }
-    .nav-name {
-      font-family: var(--font-display);
-      font-size: 0.88rem;
-      font-weight: 400;
-      letter-spacing: 0.02em;
-      color: var(--text);
-    }
-    .nav-links { display: flex; gap: 32px; list-style: none; }
-    .nav-links button {
-      font-family: var(--font-mono); font-size: 0.7rem;
-      color: var(--muted); letter-spacing: 0.08em; text-transform: lowercase;
-      padding: 4px 0; position: relative; transition: color 150ms;
-    }
-    .nav-links button::before {
-      content: "_";
-      opacity: 0;
-      margin-right: 2px;
-      transition: opacity 150ms;
-      color: var(--accent);
-    }
-    .nav-links button::after {
-      content: ""; position: absolute; bottom: 0; left: 0;
-      width: 0; height: 1px; background: var(--accent); transition: width 200ms;
-    }
-    .nav-links button:hover { color: var(--text); }
-    .nav-links button:hover::before { opacity: 1; }
-    .nav-links button.active { color: var(--text); }
-    .nav-links button.active::after { width: 100%; }
-    @media (max-width: 520px) { .nav-links { gap: 20px; } .nav-links button { font-size: 0.65rem; } }
-
-    /* SECTIONS */
-    section { scroll-margin-top: calc(var(--nav-h) + 20px); padding: 80px 0; border-bottom: 1px solid var(--border-soft); }
-    section:last-of-type { border-bottom: none; }
-    .section-label { font-family: var(--font-mono); font-size: 0.68rem; color: var(--muted); letter-spacing: 0.12em; text-transform: lowercase; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
-    .section-label::before { content: ''; display: inline-block; width: 20px; height: 1px; background: var(--accent); }
-    h2 { font-family: var(--font-display); font-size: clamp(1.6rem, 2.8vw, 2.2rem); font-weight: 300; line-height: 1.2; letter-spacing: -0.02em; }
-
-    /* HERO */
-    #hero { min-height: calc(100vh - var(--nav-h)); display: flex; align-items: center; border-bottom: 1px solid var(--border-soft); padding: 60px 0; }
-    .hero-inner { display: grid; grid-template-columns: 1fr 280px; gap: 64px; align-items: center; width: 100%; }
-    @media (max-width: 780px) {
-      .hero-inner { grid-template-columns: 1fr; gap: 40px; }
-      .hero-photo-col { order: -1; display: flex; justify-content: center; }
-    }
-    .hero-content { max-width: 600px; }
-
-    .hero-status {
-      display: inline-flex; align-items: center; gap: 8px;
-      font-family: var(--font-mono); font-size: 0.68rem; color: var(--muted-mid);
-      letter-spacing: 0.08em; margin-bottom: 32px;
-      opacity: 0;
-      animation: slideLeft 0.5s ease 0.3s forwards;
-    }
-    .hero-status-dot {
-      width: 6px; height: 6px; border-radius: 50%; background: #4ade80;
-      box-shadow: 0 0 6px rgba(74,222,128,0.5);
-      animation: blink 2s ease-in-out infinite;
-    }
-    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
-
-    .hero-name {
-      font-family: var(--font-display);
-      font-size: clamp(2.8rem, 7vw, 5.2rem);
-      font-weight: 300;
-      line-height: 1.05;
-      letter-spacing: -0.03em;
-      margin-bottom: 28px;
-    }
-    .hero-name .line1 {
-      display: block;
-      opacity: 0;
-      animation: slideLeft 0.5s ease 0.5s forwards;
-    }
-    .hero-name .line2 {
-      display: block;
-      color: var(--muted-mid);
-      font-style: italic;
-      opacity: 0;
-      animation: slideLeft 0.5s ease 0.65s forwards;
-    }
-
-    .hero-bio {
-      font-size: 0.95rem; color: var(--muted-mid); max-width: 500px;
-      line-height: 1.75; margin-bottom: 36px;
-      opacity: 0;
-      animation: slideLeft 0.5s ease 0.8s forwards;
-    }
-    .hero-bio strong { color: var(--text); font-weight: 500; }
-
-    .hero-links {
-      display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 52px;
-      opacity: 0;
-      animation: slideLeft 0.5s ease 0.95s forwards;
-    }
-    .btn {
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 9px 20px; border-radius: var(--radius);
-      font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.08em;
-      transition: background 150ms, border-color 150ms, color 150ms;
-    }
-    .btn-solid { background: var(--text); color: var(--bg); border: 1px solid var(--text); }
-    .btn-solid:hover { background: var(--accent); border-color: var(--accent); color: var(--bg); }
-    .btn-outline { border: 1px solid var(--border); color: var(--muted-mid); }
-    .btn-outline:hover { border-color: var(--muted-mid); color: var(--text); }
-
-    .hero-meta {
-      display: flex; flex-wrap: wrap; gap: 32px;
-      border-top: 1px solid var(--border-soft); padding-top: 28px;
-      opacity: 0;
-      animation: slideLeft 0.5s ease 1.1s forwards;
-    }
-    .meta-item { display: flex; flex-direction: column; gap: 4px; }
-    .meta-label { font-family: var(--font-mono); font-size: 0.6rem; color: var(--muted); letter-spacing: 0.12em; text-transform: lowercase; }
-    .meta-value { font-size: 0.85rem; color: var(--muted-mid); font-family: var(--font-display); font-weight: 300; }
-
-    /* PHOTO */
-    .hero-photo-col {
-      display: flex; align-items: center; justify-content: flex-end;
-      opacity: 0;
-      animation: slideLeft 0.6s ease 0.6s forwards;
-    }
-    .photo-placeholder {
-      width: 260px; height: 320px; border-radius: var(--radius);
-      background: var(--bg-card); border: 1px solid var(--border);
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 12px; position: relative; overflow: hidden; flex-shrink: 0;
-    }
-    .photo-placeholder svg { opacity: 0.2; color: var(--muted-mid); }
-    .photo-placeholder-label { font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 0.1em; color: var(--muted); text-align: center; line-height: 1.6; }
-
-    /* SLIDE REVEAL ANIMATION */
-    @keyframes slideLeft {
-      from { opacity: 0; transform: translateX(-24px); }
-      to   { opacity: 1; transform: translateX(0); }
-    }
-    @keyframes slideUp {
-      from { opacity: 0; transform: translateY(16px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-
-    .reveal {
-      opacity: 0;
-      transform: translateX(-20px);
-      transition: opacity 0.55s ease, transform 0.55s ease;
-    }
-    .reveal.visible { opacity: 1; transform: none; }
-    .reveal-d1 { transition-delay: 60ms; }
-    .reveal-d2 { transition-delay: 130ms; }
-    .reveal-d3 { transition-delay: 200ms; }
-    .reveal-d4 { transition-delay: 270ms; }
-
-    /* section label line animation */
-    .section-label::before {
-      width: 0;
-      transition: width 0.4s ease;
-    }
-    .reveal.visible .section-label::before,
-    .section-label.line-grow::before { width: 20px; }
-
-    /* PROJECTS */
-    #projects { padding-top: 80px; }
-    .projects-header { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 40px; gap: 16px; }
-    .projects-header p { font-size: 0.82rem; color: var(--muted); font-family: var(--font-mono); letter-spacing: 0.04em; }
-    .projects-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
-    @media (max-width: 640px) { .projects-grid { grid-template-columns: 1fr; } }
-    .project-card {
-      background: var(--bg-card); padding: 28px; display: flex; flex-direction: column;
-      transition: background 200ms;
-      border-right: 1px solid var(--border); border-bottom: 1px solid var(--border);
-      position: relative; overflow: hidden;
-    }
-    .project-card::before {
-      content: '';
-      position: absolute; top: 0; left: 0;
-      width: 2px; height: 0;
-      background: var(--accent);
-      transition: height 250ms ease;
-    }
-    .project-card:hover { background: var(--bg-hover); }
-    .project-card:hover::before { height: 100%; }
-    .project-card:nth-child(2n) { border-right: none; }
-    .project-card:nth-last-child(-n+2) { border-bottom: none; }
-    @media (max-width: 640px) {
-      .project-card { border-right: none; }
-      .project-card:nth-last-child(-n+2) { border-bottom: 1px solid var(--border); }
-      .project-card:last-child { border-bottom: none; }
-    }
-    .project-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-    .project-year { font-family: var(--font-mono); font-size: 0.65rem; color: var(--muted); }
-    .project-tag { font-family: var(--font-mono); font-size: 0.6rem; color: var(--muted); padding: 2px 8px; border: 1px solid var(--border); letter-spacing: 0.06em; text-transform: lowercase; }
-    .project-title { font-family: var(--font-display); font-size: 1.08rem; font-weight: 400; margin-bottom: 10px; line-height: 1.3; letter-spacing: -0.01em; }
-    .project-desc { font-size: 0.86rem; color: var(--muted-mid); line-height: 1.65; margin-bottom: 20px; flex: 1; }
-    .project-stack { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px; }
-    .stack-tag { font-family: var(--font-mono); font-size: 0.6rem; color: var(--muted); letter-spacing: 0.04em; }
-    .stack-tag::before { content: "#"; color: var(--accent-dim); margin-right: 1px; }
-    .project-links { display: flex; gap: 16px; margin-top: auto; }
-    .project-link { font-family: var(--font-mono); font-size: 0.65rem; color: var(--muted); letter-spacing: 0.06em; display: flex; align-items: center; gap: 4px; transition: color 150ms; text-transform: lowercase; }
-    .project-link:hover { color: var(--accent); }
-    .project-link svg { width: 11px; height: 11px; }
-
-    /* RESEARCH */
-    .research-header { margin-bottom: 40px; }
-    .paper-list { display: flex; flex-direction: column; }
-    .paper-item {
-      display: grid; grid-template-columns: 72px 1fr auto;
-      gap: 0 24px; align-items: baseline;
-      padding: 24px 0; border-bottom: 1px solid var(--border-soft);
-      transition: padding-left 200ms ease;
-    }
-    .paper-item:first-child { border-top: 1px solid var(--border-soft); }
-    .paper-item:hover { padding-left: 8px; }
-    @media (max-width: 640px) { .paper-item { grid-template-columns: 1fr; gap: 8px; } }
-    .paper-year { font-family: var(--font-mono); font-size: 0.65rem; color: var(--muted); padding-top: 2px; }
-    .paper-title-text { font-family: var(--font-display); font-size: 0.96rem; font-weight: 400; margin-bottom: 6px; line-height: 1.4; letter-spacing: -0.01em; }
-    .paper-desc { font-size: 0.83rem; color: var(--muted-mid); line-height: 1.65; }
-    .paper-subject { font-family: var(--font-mono); font-size: 0.6rem; color: var(--muted); margin-top: 7px; letter-spacing: 0.06em; }
-    .paper-link-btn {
-      font-family: var(--font-mono); font-size: 0.63rem; color: var(--muted);
-      border: 1px solid var(--border); padding: 5px 12px;
-      white-space: nowrap; transition: color 150ms, border-color 150ms, background 150ms;
-      letter-spacing: 0.06em; text-transform: lowercase; align-self: start;
-    }
-    .paper-link-btn:hover { color: var(--bg); border-color: var(--accent); background: var(--accent); }
-
-    /* CONTACT */
-    #contact { padding-bottom: 100px; }
-    .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: start; margin-top: 40px; }
-    @media (max-width: 720px) { .contact-grid { grid-template-columns: 1fr; gap: 40px; } }
-    .contact-copy { color: var(--muted-mid); line-height: 1.8; font-size: 0.92rem; }
-    .contact-copy p + p { margin-top: 14px; }
-    .contact-direct { margin-top: 32px; }
-    .contact-direct-label { font-family: var(--font-mono); font-size: 0.62rem; color: var(--muted); letter-spacing: 0.12em; margin-bottom: 12px; text-transform: lowercase; }
-    .contact-link-row { display: flex; flex-wrap: wrap; gap: 8px; }
-    .contact-link { font-family: var(--font-mono); font-size: 0.68rem; color: var(--muted-mid); border: 1px solid var(--border); padding: 6px 14px; letter-spacing: 0.05em; transition: color 150ms, border-color 150ms; text-transform: lowercase; }
-    .contact-link:hover { color: var(--text); border-color: var(--muted-mid); }
-    .contact-form { display: flex; flex-direction: column; gap: 16px; }
-    .field { display: flex; flex-direction: column; gap: 6px; }
-    .field label { font-family: var(--font-mono); font-size: 0.62rem; color: var(--muted); letter-spacing: 0.1em; text-transform: lowercase; }
-    .field input, .field textarea {
-      background: var(--bg-card); border: 1px solid var(--border);
-      padding: 10px 12px; color: var(--text);
-      font-family: var(--font-sans); font-size: 0.88rem; outline: none;
-      transition: border-color 150ms;
-    }
-    .field input:focus, .field textarea:focus { border-color: var(--accent); }
-    .field textarea { min-height: 110px; resize: vertical; line-height: 1.5; }
-    .field input::placeholder, .field textarea::placeholder { color: var(--muted); }
-    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-    @media (max-width: 480px) { .form-row { grid-template-columns: 1fr; } }
-    .form-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-    #form-status { font-family: var(--font-mono); font-size: 0.68rem; color: var(--muted-mid); }
-    #form-status.ok { color: #4ade80; }
-    #form-status.err { color: #f06060; }
-
-    /* FOOTER */
-    footer { padding: 28px 0; border-top: 1px solid var(--border-soft); }
-    .footer-inner { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
-    .footer-copy { font-family: var(--font-mono); font-size: 0.62rem; color: var(--muted); letter-spacing: 0.06em; }
-    .footer-links { display: flex; gap: 20px; }
-    .footer-links a { font-family: var(--font-mono); font-size: 0.62rem; color: var(--muted); transition: color 150ms; letter-spacing: 0.06em; text-transform: lowercase; }
-    .footer-links a:hover { color: var(--text); }
-  </style>
+<meta charset="utf-8">
+<title>Josh Mathur</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Josh Mathur, Management Engineering at Waterloo. I build AI products.">
+<style>
+@font-face{font-family:Gaegu;src:url(a/gaegu-latin-700-normal.woff2);font-weight:700;font-display:swap}
+@font-face{font-family:Nunito;src:url(a/nunito-latin-wght-normal.woff2);font-weight:200 1000;font-display:swap}
+:root{color-scheme:light;--ink:#0f3a42;--dim:#4d6f74;--lake:#17a9b8;--deep:#0b7f8d;--mark:#a9f0e0;--sun:#ff8a5c}
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{font:18px/1.6 Nunito,system-ui,sans-serif;color:var(--ink);background:#fff;overflow-x:clip}
+h1,h2,h3,nav{font-family:Gaegu,cursive;font-weight:700}
+a{color:inherit;font-weight:700;text-decoration:underline;text-decoration-color:var(--lake);text-decoration-thickness:2px;text-underline-offset:4px}a:hover{color:var(--deep)}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px}b{font-weight:800}
+.wrap{max-width:1120px;margin:0 auto;padding:0 32px}.go{display:flex;flex-wrap:wrap;gap:6px 22px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
 </head>
 <body>
-
-  <!-- NAV -->
-  <nav>
-    <div class="wrap nav-inner">
-      <span class="nav-name">josh_mathur</span>
-      <ul class="nav-links">
-        <li><button data-target="hero" class="active">home</button></li>
-        <li><button data-target="projects">projects</button></li>
-        <li><button data-target="research">research</button></li>
-        <li><button data-target="contact">contact</button></li>
-      </ul>
-    </div>
-  </nav>
-
-  <main>
-    <div class="wrap">
-
-      <!-- HERO -->
-      <section id="hero">
-        <div class="hero-inner">
-
-          <div class="hero-content">
-
-            <h1 class="hero-name">
-              <span class="line1" id="scramble-line1">Josh</span>
-              <span class="line2" id="scramble-line2">Mathur</span>
-            </h1>
-
-            <p class="hero-bio">
-              Incoming <strong>Management Engineering</strong> student at the
-              <strong>University of Waterloo</strong> (class of '31), interested in
-              building things at the intersection of software and systems thinking.
-              I like working on problems that are technical and human at the same time.
-            </p>
-
-            <div class="hero-links">
-              <button class="btn btn-solid" data-target="projects">view my work</button>
-              <button class="btn btn-outline" data-target="contact">get in touch</button>
-            </div>
-
-            <div class="hero-meta">
-              <div class="meta-item">
-                <span class="meta-label">location</span>
-                <span class="meta-value">Brampton, ON</span>
-              </div>
-              <div class="meta-item">
-                <span class="meta-label">focus</span>
-                <span class="meta-value">software · systems · ops</span>
-              </div>
-              <div class="meta-item">
-                <span class="meta-label">currently</span>
-                <span class="meta-value">Management Engineering @ Waterloo '31</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="hero-photo-col">
-            <img src="portrait.jpg" alt="Josh Mathur" style="width:260px;height:320px;object-fit:cover;object-position:center top;border-radius:6px;border:1px solid #242424;" />
-          </div>
-
-        </div>
-      </section>
-
-      <!-- PROJECTS -->
-      <section id="projects">
-        <div class="projects-header reveal">
-          <div>
-            <div class="section-label">selected work</div>
-            <h2>Projects</h2>
-          </div>
-          <p>// a few things i've built</p>
-        </div>
-
-        <div class="projects-grid">
-          <div class="project-card reveal reveal-d2">
-            <div class="project-meta">
-              <span class="project-year">2026</span>
-              <span class="project-tag">side project</span>
-            </div>
-            <h3 class="project-title">JCA</h3>
-            <p class="project-desc">AI-powered crypto research assistant built solo, end-to-end. Tracks live prices and news, then uses Claude to generate entry/exit signals and daily coin picks, backed by Supabase auth and row-level security.</p>
-            <div class="project-stack">
-              <span class="stack-tag">Next.js</span>
-              <span class="stack-tag">TypeScript</span>
-              <span class="stack-tag">Supabase</span>
-              <span class="stack-tag">Tailwind CSS</span>
-              <span class="stack-tag">Claude API</span>
-            </div>
-            <div class="project-links">
-              <a class="project-link" href="https://jca-ten.vercel.app/" target="_blank" rel="noreferrer">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-                live site
-              </a>
-              <a class="project-link" href="https://github.com/joshmathur/jca" target="_blank" rel="noreferrer">
-                <svg viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" clip-rule="evenodd"/></svg>
-                github
-              </a>
-            </div>
-          </div>
-          <div class="project-card reveal reveal-d1">
-            <div class="project-meta">
-              <span class="project-year">2025</span>
-              <span class="project-tag">hackathon</span>
-            </div>
-            <h3 class="project-title">Moodify</h3>
-            <p class="project-desc">AI-powered journaling platform built at UofTHacks 12. Uses GPT to summarize entries, offer perspective through custom personas, and help users articulate their thoughts more clearly.</p>
-            <div class="project-stack">
-              <span class="stack-tag">Next.js</span>
-              <span class="stack-tag">TypeScript</span>
-              <span class="stack-tag">OpenAI API</span>
-              <span class="stack-tag">PostgreSQL</span>
-              <span class="stack-tag">Prisma</span>
-            </div>
-            <div class="project-links">
-              <a class="project-link" href="https://github.com/joshmathur/Moodify" target="_blank" rel="noreferrer">
-                <svg viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" clip-rule="evenodd"/></svg>
-                github
-              </a>
-            </div>
-          </div>
-
-          <div class="project-card reveal reveal-d2">
-            <div class="project-meta">
-              <span class="project-year">2025</span>
-              <span class="project-tag">research tool</span>
-            </div>
-            <h3 class="project-title">Parthenon Column Analyzer</h3>
-            <p class="project-desc">Django web app that models classical Greek columns as truncated cones to compute volume, mass, and moments of inertia. Supports three materials and defaults to the Parthenon's original dimensions (447 BC) — built as a companion tool to an independent structural investigation.</p>
-            <div class="project-stack">
-              <span class="stack-tag">Python</span>
-              <span class="stack-tag">Django</span>
-              <span class="stack-tag">HTML/CSS/JS</span>
-            </div>
-            <div class="project-links">
-              <a class="project-link" href="https://github.com/joshmathur/Classical-Column-Calculator" target="_blank" rel="noreferrer">
-                <svg viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" clip-rule="evenodd"/></svg>
-                github
-              </a>
-            </div>
-          </div>
-          <div class="project-card reveal reveal-d1">
-  <div class="project-meta">
-    <span class="project-year">2026</span>
-    <span class="project-tag">hackathon</span>
-  </div>
-  <h3 class="project-title">RapidGlass</h3>
-  <p class="project-desc">Smart-glasses concussion screening system built in 36 hours at Hack the 6ix — placed top 8 of 133 teams. Fuses pupil response, vitals, and motor-function tests across four synced devices (glasses, laptop, tablet, and a Raspberry Pi running QNX) into a staged screen that flags a patient for referral, never a diagnosis.</p>
-  <div class="project-stack">
-    <span class="stack-tag">Python</span>
-    <span class="stack-tag">Flask</span>
-    <span class="stack-tag">MediaPipe</span>
-    <span class="stack-tag">Raspberry Pi</span>
-    <span class="stack-tag">QNX</span>
-    <span class="stack-tag">ElevenLabs</span>
-    <span class="stack-tag">Presage</span>
-  </div>
-  <div class="project-links">
-    <a class="project-link" href="https://devpost.com/software/rapidglass" target="_blank" rel="noreferrer">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-      devpost
-    </a>
-    <a class="project-link" href="https://www.youtube.com/watch?v=Zi6KgPq2R4U" target="_blank" rel="noreferrer">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-      demo video
-    </a>
-    <a class="project-link" href="https://github.com/VynavinV/RapidGlasses" target="_blank" rel="noreferrer">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-      repo
-    </a>
-  </div>
+<style>
+#top{position:relative;height:max(740px,min(100vh,920px));height:max(740px,min(100svh,920px));overflow:hidden;background:linear-gradient(#fff 50%,#e2f9f5)}
+nav{display:flex;gap:30px;padding-top:26px;font-size:25px;line-height:1}nav a{text-decoration:none}
+.intro{position:relative;z-index:2;width:512px;max-width:100%;margin-top:clamp(26px,calc(50svh - 354px),84px)}
+h1{display:flex;align-items:center;gap:18px;white-space:nowrap;font-size:66px;line-height:.9;letter-spacing:-2px}h1 img{height:.95em;width:auto;flex:none}
+.intro p{font-size:21px;line-height:1.55;margin-top:17px}mark{color:inherit}mark,article b{background:linear-gradient(transparent 60%,var(--mark) 60%)}.intro mark{font-weight:800}
+.intro .go{margin-top:18px}
+#city{position:absolute;left:50%;bottom:158px;width:1680px;margin-left:-928px;max-width:none;pointer-events:none}
+#me{position:absolute;left:calc(50% + 178px);bottom:92px;width:366px;will-change:transform;transform-origin:50% 90%}
+#me img{display:block;width:100%;height:440px;object-fit:cover;border:10px solid #fff;outline:3px solid var(--ink);border-radius:4px}
+#gym{--d:88px;position:absolute;left:0;top:-2px;width:100%;font:700 calc(var(--d)*.33)/.84 Gaegu,cursive;text-align:center}
+#gym p{position:absolute;left:0;right:0;bottom:calc(var(--d) + 10px);white-space:nowrap;font-size:32px}#gym ul{list-style:none;padding:0}
+#gym li{position:absolute;left:0;bottom:0;width:var(--d);height:var(--d);display:grid;align-content:center;isolation:isolate;will-change:transform;border-radius:50%;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:pan-y}#gym li:active{cursor:grabbing}
+#gym b,#gym li::after{position:absolute;z-index:-1;border-radius:50%;border:3px solid var(--ink)}#gym b{inset:0;background:repeating-conic-gradient(var(--c) 0 42deg,#fff 42deg 60deg);will-change:transform}
+#gym li::after{content:"";inset:12%;border-width:2px;background:var(--c)}
+.puff{position:absolute;bottom:0;left:0;width:34px;height:34px;margin:-17px;border-radius:50%;background:#fff;border:2.5px solid var(--ink);pointer-events:none;animation:puff .65s ease-out forwards}
+@keyframes puff{from{transform:translate(var(--x),var(--y)) scale(.5)}to{transform:translate(calc(var(--x) + var(--dx)),calc(var(--y) + var(--dy))) scale(1.5);opacity:0}}
+#gym li::before{inset:0;background:repeating-conic-gradient(var(--c) 0 42deg,#fff 42deg 60deg);transform:rotate(var(--r,0deg))}#gym li::after{inset:12%;border-width:2px;background:var(--c)}
+#gym li:nth-child(1){--c:#a9f0e0}#gym li:nth-child(2){--c:#ffc2a6}#gym li:nth-child(3){--c:#7fdfe0}#gym span{font-size:.45em;line-height:1.05}
+#lake,#near{position:absolute;left:0;bottom:0;width:100%;height:170px;pointer-events:none}
+#ferry{position:absolute;left:0;bottom:0;width:176px;will-change:transform;pointer-events:none}
+</style>
+<header id="top">
+<img id="city" src="a/toronto.webp" alt="">
+<canvas id="lake" aria-hidden="true"></canvas>
+<div id="me"><img src="a/rooftop-josh.webp" alt="Josh Mathur on a rooftop">
+<div id="gym"><p>I work out</p><ul><li><b></b><span>bench</span>205<span>lb</span></li><li><b></b><span>squat</span>225<span>lb</span></li><li><b></b><span>deadlift</span>315<span>lb</span></li></ul></div></div>
+<img id="ferry" src="a/ferry.svg" alt="">
+<canvas id="near" aria-hidden="true"></canvas>
+<div class="wrap">
+<nav><a href="#work">work</a><a href="#projects">projects</a><a href="#research">research</a></nav>
+<div class="intro">
+<h1>My name is Josh<img src="a/waterloo.webp" alt="University of Waterloo shield"></h1>
+<p>I study <b>Management Engineering</b> at the <b>University of Waterloo</b>. I like building and am always excited to hop into something new.</p>
+<p>18. I love meeting new people.</p>
+<div class="go"><a href="mailto:joshmathur2008@gmail.com">joshmathur2008@gmail.com</a><a href="https://www.linkedin.com/in/joshmathur/" target="_blank" rel="noopener">LinkedIn</a><a href="https://github.com/joshmathur" target="_blank" rel="noopener">GitHub</a></div>
 </div>
-        </div>
-      </section>
-
-      <!-- RESEARCH -->
-      <section id="research">
-        <div class="research-header reveal">
-          <div class="section-label">writing &amp; research</div>
-          <h2>Independent Research</h2>
-        </div>
-        <div class="paper-list">
-          <div class="paper-item reveal reveal-d1">
-            <span class="paper-year">2025</span>
-            <div class="paper-body">
-              <div class="paper-title-text">Does Heat Destroy the Vitamin C in Your Sports Drink?</div>
-              <div class="paper-desc">Quantified how heating Gatorade Fit across five temperatures (22&deg;C&ndash;100&deg;C) degrades its vitamin C content using iodometric titration &mdash; finding a 69.5% reduction at boiling point following an exponential decay pattern, raising questions about nutritional label accuracy under real-world storage conditions.</div>
-              <div class="paper-subject">chemistry &nbsp;&middot;&nbsp; independent investigation</div>
-            </div>
-            <a class="paper-link-btn" href="https://docs.google.com/document/d/1JJToSK-dQAhGdkoZLUzG2u7IKvzNv7AFCDMbbHz-Owo/edit?usp=sharing" target="_blank" rel="noreferrer">read &rarr;</a>
-          </div>
-          <div class="paper-item reveal reveal-d2">
-            <span class="paper-year">2025</span>
-            <div class="paper-body">
-              <div class="paper-title-text">Does Moving Weight Outward Make a Fidget Spinner Spin Longer?</div>
-              <div class="paper-desc">Designed a pendulum rig to apply a consistent force to a fidget spinner across four weight-radius configurations (0&ndash;3 cm), then measured spin time for each. The result contradicted the initial hypothesis &mdash; spin time dropped from 15.2 s to 7.2 s as radius grew. Used rotational kinetic energy equations to show why: the larger moment of inertia drastically reduced angular velocity (107.5 to 11.7 rad/s), leaving too little energy to overcome friction and air resistance.</div>
-              <div class="paper-subject">physics &nbsp;&middot;&nbsp; independent investigation</div>
-            </div>
-            <a class="paper-link-btn" href="https://docs.google.com/document/d/1HV3M5KiWypLSHvvwIrHDiMal0J8Y77y_deVpdY9Fvxs/edit?usp=sharing" target="_blank" rel="noreferrer">read &rarr;</a>
-          </div>
-          <div class="paper-item reveal reveal-d3">
-            <span class="paper-year">2025</span>
-            <div class="paper-body">
-              <div class="paper-title-text">Did the Ancient Greeks Use the Golden Ratio to Build the Parthenon?</div>
-              <div class="paper-desc">Used coordinate geometry and Desmos to plot and measure five structural proportions of the Parthenon, finding no evidence of the Golden Ratio (&phi; &asymp; 1.618) in its construction. Extended the analysis to structural mechanics &mdash; applying Euler's Buckling Formula and compressive strength calculations (with a custom Python script for moment of inertia) to show the columns were engineered far beyond what the roof load required, suggesting aesthetics drove the design more than structural necessity.</div>
-              <div class="paper-subject">mathematics &nbsp;&middot;&nbsp; independent investigation</div>
-            </div>
-            <a class="paper-link-btn" href="https://docs.google.com/document/d/1Wzuy1VfROOPKrjJ45RVL3yTWUYsw3jC8nZ3xwjckBy0/edit?usp=sharing" target="_blank" rel="noreferrer">read &rarr;</a>
-          </div>
-        </div>
-      </section>
-
-      <!-- CONTACT -->
-      <section id="contact">
-        <div class="section-label reveal">get in touch</div>
-        <h2 class="reveal" style="margin-bottom: 0;">Contact</h2>
-        <div class="contact-grid">
-          <aside class="contact-copy reveal reveal-d1">
-            <p>If you think there's a fit, I'd love to hear what you're working on. I'm especially interested in roles where I can work on real problems with people who care about the craft.</p>
-            <p>Happy to send a resume, jump on a call, or just chat about a project you're building.</p>
-            <div class="contact-direct">
-              <div class="contact-direct-label">links</div>
-              <div class="contact-link-row">
-                <a class="contact-link" href="https://www.linkedin.com/in/josh-mathur-14248829a/" target="_blank" rel="noreferrer">linkedin</a>
-                <a class="contact-link" href="https://github.com/joshmathur" target="_blank" rel="noreferrer">github</a>
-                <a class="contact-link" href="https://drive.google.com/file/d/1yPZGMa9-RqIDNlQIH-FkI5b318gpz42_/view?usp=sharing" target="_blank" rel="noreferrer">r&eacute;sum&eacute;</a>
-              </div>
-            </div>
-          </aside>
-          <form class="contact-form" id="contact-form" action="https://formspree.io/f/xqeyjkqq" method="POST" novalidate>
-            <div class="form-row">
-              <div class="field">
-                <label for="cf-name">name</label>
-                <input type="text" id="cf-name" name="name" autocomplete="name" placeholder="Your name" />
-              </div>
-              <div class="field">
-                <label for="cf-email">email *</label>
-                <input type="email" id="cf-email" name="email" autocomplete="email" placeholder="you@company.com" required />
-              </div>
-            </div>
-            <div class="field">
-              <label for="cf-msg">message *</label>
-              <textarea id="cf-msg" name="message" placeholder="What are you working on?" required></textarea>
-            </div>
-            <div class="form-footer">
-              <button class="btn btn-solid" type="submit">send message</button>
-              <span id="form-status"></span>
-            </div>
-          </form>
-        </div>
-      </section>
-
-    </div>
-  </main>
-
-  <footer>
-    <div class="wrap footer-inner">
-      <span class="footer-copy">&copy; <span id="yr"></span> josh mathur</span>
-      <div class="footer-links">
-        <a href="https://github.com/joshmathur" target="_blank" rel="noreferrer">github</a>
-        <a href="https://www.linkedin.com/in/josh-mathur-14248829a/" target="_blank" rel="noreferrer">linkedin</a>
-      </div>
-    </div>
-  </footer>
-
-  <script>
-    /* ── scroll to section ── */
-    function scrollToSection(id) {
-      const el = document.getElementById(id);
-      if (!el) return;
-      window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 72, behavior: "smooth" });
-    }
-    document.querySelectorAll("[data-target]").forEach(btn => {
-      btn.addEventListener("click", () => scrollToSection(btn.dataset.target));
-    });
-
-    /* ── active nav ── */
-    const navBtns = {};
-    document.querySelectorAll(".nav-links button[data-target]").forEach(btn => {
-      navBtns[btn.dataset.target] = btn;
-    });
-    const sectionIO = new IntersectionObserver(entries => {
-      entries.forEach(e => {
-        if (!e.isIntersecting) return;
-        Object.values(navBtns).forEach(b => b.classList.remove("active"));
-        if (navBtns[e.target.id]) navBtns[e.target.id].classList.add("active");
-      });
-    }, { threshold: 0.3 });
-    ["hero", "projects", "research", "contact"].forEach(id => {
-      const el = document.getElementById(id);
-      if (el) sectionIO.observe(el);
-    });
-
-    /* ── scroll reveal ── */
-    const revealIO = new IntersectionObserver((entries, obs) => {
-      entries.forEach(e => {
-        if (!e.isIntersecting) return;
-        e.target.classList.add("visible");
-        obs.unobserve(e.target);
-      });
-    }, { threshold: 0.12 });
-    document.querySelectorAll(".reveal").forEach(el => revealIO.observe(el));
-
-    /* ── text scramble on name ── */
-    const CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
-    function scramble(el, finalText, delay) {
-      setTimeout(() => {
-        let frame = 0;
-        const totalFrames = finalText.length * 4;
-        const interval = setInterval(() => {
-          el.textContent = finalText.split("").map((ch, i) => {
-            if (i < Math.floor(frame / 4)) return ch;
-            return ch === " " ? " " : CHARS[Math.floor(Math.random() * CHARS.length)];
-          }).join("");
-          frame++;
-          if (frame > totalFrames) {
-            el.textContent = finalText;
-            clearInterval(interval);
-          }
-        }, 35);
-      }, delay);
-    }
-    scramble(document.getElementById("scramble-line1"), "Josh", 600);
-    scramble(document.getElementById("scramble-line2"), "Mathur", 850);
-
-    /* ── contact form ── */
-    const form = document.getElementById("contact-form");
-    const status = document.getElementById("form-status");
-    form.addEventListener("submit", async e => {
-  e.preventDefault();
-  const data = new FormData(form);
-  const res = await fetch(form.action, {
-    method: "POST", body: data,
-    headers: { "Accept": "application/json" }
-  });
-  if (res.ok) {
-    status.textContent = "thanks — i'll be in touch soon.";
-    status.className = "ok";
-    form.reset();
-  } else {
-    status.textContent = "something went wrong, email me directly.";
-    status.className = "err";
+</div>
+</header>
+<style>
+section.wrap{padding-top:104px}h2{font-size:60px;line-height:1;letter-spacing:-1px;margin-bottom:22px}h3{font-size:30px;line-height:1}
+.role,.win{font-weight:800;margin-top:5px;line-height:1.35}.win{color:var(--deep)}.when{color:var(--dim);font-size:14.5px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:64px;padding-top:84px}.two h2,#research h2{font-size:48px}
+article{padding:20px 0;border-top:2px solid #cdeee8;font-size:16px;line-height:1.5}article p:not(.role,.win,.when){margin-top:6px}
+#projects article{display:grid;grid-template-columns:148px minmax(0,1fr);gap:20px}#projects article>div:only-child{grid-column:1/-1}#projects .when{margin-top:5px}
+#projects img{width:100%;margin-top:4px;display:block;border:2.5px solid var(--ink);border-radius:4px;aspect-ratio:4/3;object-fit:cover;object-position:50% 20%}
+</style>
+<main>
+<div class="wrap two">
+<section id="work"><h2>Where I've worked</h2><article><h3>FschoolAI</h3><p class="role">Founding Engineer</p><p class="when">Jul 2026 to Sep 2026</p><p>First technical hire on an AI tutoring platform. I built the React and Next.js frontend and a real-time voice layer, and led a <b>team of 8</b>. We grew the waitlist to <b>3,000+ students</b> and ran a beta with 100+ of them.</p></article><article><h3>FanRyng</h3><p class="role">Technical Lead, through Riipen Labs</p><p class="when">Aug 2026 to Sep 2026</p><p>Led a <b>four-person team</b> on a fan contest platform for college sports. I wrote the Python pipeline that collected data on each school, and a scoring model that ranked every option against five criteria.</p></article><article><h3>Loopd</h3><p class="role">Youth Engagement Leader</p><p class="when">Oct 2025 to now</p><p>Taught digital skills to <b>12 seniors</b> across 10 sessions, and trained 4 volunteers. I also built an interactive guide in Next.js that <b>cut lesson prep time by 25%</b>.</p></article><article><h3>PAL</h3><p class="role">Lead Tech Officer</p><p class="when">Jun 2024 to Oct 2025</p><p>Designed and ran the website for People Against Littering, a non-profit, including its donation portal. It reached <b>1,000+ visitors a month</b> and helped raise volunteer signups by <b>35%</b>.</p></article><article><h3>Freelance</h3><p class="role">Web Developer</p><p class="when">Aug 2018 to now</p><p>Built <b>5+ sites</b> for local businesses and personal portfolios with Python, Django, JavaScript and React.</p></article></section>
+<section id="projects"><h2>Things I've built</h2><article><img src="a/actmark.webp" alt="Actmark matching commits to a task" loading="lazy"><div><h3>Actmark</h3><p class="win">In active build, waitlist open</p><p>A GitHub App that reads each commit and matches it to the goals your team set, so progress updates live as code is pushed. Every match points to the exact lines that back it up.</p><p class="when">Next.js, TypeScript, Tailwind, Supabase, Claude API</p><p class="go"><a href="https://actmark.app" target="_blank" rel="noopener">Visit actmark.app</a></p></div></article><article><img src="a/glasses.webp" alt="Wearing the glasses we built" loading="lazy"><div><h3>RapidGlass</h3><p class="win">Top 8 of 133 teams, Hack the 6ix</p><p>Built in 36 hours. It combines pupil response, vitals and motor tests across four synced devices (glasses, laptop, tablet and a Raspberry Pi running QNX), then flags a patient for referral. It never gives a diagnosis.</p><p class="when">Python, Flask, MediaPipe, Raspberry Pi, QNX, ElevenLabs, Presage</p><p class="go"><a href="https://devpost.com/software/rapidglass" target="_blank" rel="noopener">Devpost</a><a href="https://www.youtube.com/watch?v=Zi6KgPq2R4U" target="_blank" rel="noopener">Demo video</a><a href="https://github.com/VynavinV/RapidGlasses" target="_blank" rel="noopener">Code</a></p></div></article><article><img src="a/jca.webp" alt="The JCA landing page" loading="lazy"><div><h3>JCA</h3><p class="win">100+ registered users</p><p>It tracks live prices and news, then uses Claude to generate entry and exit signals and daily coin picks. I built it solo, end to end, including secure logins and row-level security.</p><p class="when">Next.js, TypeScript, Tailwind, Supabase, Claude API</p><p class="go"><a href="https://jca-ten.vercel.app/" target="_blank" rel="noopener">Try it</a><a href="https://github.com/joshmathur/jca" target="_blank" rel="noopener">Code</a></p></div></article><article><div><h3>Moodify</h3><p class="win">Built at UofTHacks 12</p><p>It uses GPT to sum up your entries, offer perspective through custom personas and help you put your thoughts into words more clearly.</p><p class="when">Next.js, TypeScript, OpenAI API, PostgreSQL, Prisma</p><p class="go"><a href="https://github.com/joshmathur/Moodify" target="_blank" rel="noopener">Code</a></p></div></article></section>
+</div>
+<style>
+section#research{padding-top:72px}#research ul{list-style:none;padding:0;display:grid;gap:16px;font-size:20px}
+#shore{display:block;width:100%;height:170px;margin-top:72px}
+@media(max-width:1000px){
+#top{height:auto;padding-bottom:488px}.wrap{padding:0 22px}.intro{width:auto;margin-top:34px}h1{font-size:min(11.4vw,64px);gap:12px}nav{gap:20px;font-size:23px}.intro p{font-size:18.5px}
+#city{width:1120px;margin-left:-760px;bottom:112px}#me{left:auto;right:18px;width:236px;bottom:58px}#me img{height:300px;border-width:7px}#gym{--d:62px}#gym p{font-size:26px}#lake,#near,#shore{height:122px}#ferry{width:112px}
+section.wrap{padding-top:76px}h2{font-size:47px}.two{grid-template-columns:minmax(0,1fr);gap:56px;padding-top:70px}.two h2{font-size:47px}#projects article{grid-template-columns:104px minmax(0,1fr);gap:16px}}
+</style>
+<section id="research" class="wrap"><h2>Research</h2><ul><li><a href="https://docs.google.com/document/d/1JJToSK-dQAhGdkoZLUzG2u7IKvzNv7AFCDMbbHz-Owo/edit?usp=sharing" target="_blank" rel="noopener">Does Heat Destroy the Vitamin C in Your Sports Drink?</a></li><li><a href="https://docs.google.com/document/d/1HV3M5KiWypLSHvvwIrHDiMal0J8Y77y_deVpdY9Fvxs/edit?usp=sharing" target="_blank" rel="noopener">Does Moving Weight Outward Make a Fidget Spinner Spin Longer?</a></li><li><a href="https://docs.google.com/document/d/1Wzuy1VfROOPKrjJ45RVL3yTWUYsw3jC8nZ3xwjckBy0/edit?usp=sharing" target="_blank" rel="noopener">Did the Ancient Greeks Use the Golden Ratio to Build the Parthenon?</a></li></ul></section>
+</main>
+<canvas id="shore" aria-hidden="true"></canvas>
+<script>
+{
+const $ = (q) => document.querySelector(q), calm = matchMedia('(prefers-reduced-motion: reduce)');
+const lake = $('#lake'), near = $('#near'), shore = $('#shore'), city = $('#city'), ferry = $('#ferry'), me = $('#me'), TAU = 6.283;
+// waves from the horizon to the front. base: how far down the canvas, amp: height, len: length, v: speed
+const waves = [
+  { base: .34, amp: 3, len: 150, v: .7, c: '#5fd6d6' }, { base: .52, amp: 5, len: 210, v: -.6, c: '#34bfca' }, { base: .74, amp: 7, len: 280, v: .65, c: '#17a0b3' },
+];
+let seen = new Set([lake]);
+const level = (w, x, t, H) => {
+  let y = w.base * H + w.amp * (Math.sin(x / w.len * TAU + t * w.v) + .5 * Math.sin(x / w.len * 11.3 - t * w.v * 1.4));
+  return y;
+};
+const size = (c) => { const q = Math.min(1.5, devicePixelRatio || 1), W = c.clientWidth, H = c.clientHeight; c.width = W * q; c.height = H * q; c.getContext('2d').setTransform(q, 0, 0, q, 0, 0); };
+function wave(g, w, W, H, t) {
+  const line = new Path2D(); for (let x = -8; x <= W + 8; x += 8) line.lineTo(x, level(w, x, t, H));
+  const body = new Path2D(line); body.lineTo(W + 8, H + 4); body.lineTo(-8, H + 4);
+  g.fillStyle = w.c; g.fill(body); g.strokeStyle = '#0f3a42'; g.lineWidth = 2.4; g.lineCap = 'round'; g.setLineDash([90, 26, 160, 40]); g.lineDashOffset = -t * w.v * 26; g.stroke(line); g.setLineDash([]);
+  g.strokeStyle = 'rgb(255 255 255 / .75)'; g.lineWidth = 2.6;
+  for (let n = 0; n < W / 170; n++) { const x = ((n * 170 + w.len + t * w.v * 24) % (W + 100) + W + 100) % (W + 100) - 50, y = level(w, x, t, H) + 11 + n % 3 * 6; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 16 + n % 2 * 16, y + 1); g.stroke(); }
+}
+// weight plates on top of the photo. they roll whichever way it tips and stay on by themselves.
+// grab one and throw it: off the edge it drops in the lake, goes up in smoke and lands back on top
+const gym = $('#gym'), plates = [...gym.querySelectorAll('li')].map((el, n) => ({ el, rim: el.firstChild, n, x: 0, y: 0, vx: 0, vy: 0, r: 0 })); let before = 0, wide = 0;
+const cap = (v, m) => Math.min(m, Math.max(-m, v));
+function smoke(x, y, d) {
+  for (let n = 0; n < 9; n++) {
+    const s = document.createElement('i'), a = n * .7, far = d * (.35 + n % 3 * .14); s.className = 'puff';
+    for (const [k, v] of [['--x', x + d / 2 + Math.cos(a) * d * .2], ['--y', y - d / 2 + Math.sin(a) * d * .2], ['--dx', Math.cos(a) * far], ['--dy', Math.sin(a) * far - 14]]) s.style.setProperty(k, `${v.toFixed(0)}px`);
+    s.addEventListener('animationend', () => s.remove()); gym.append(s);
   }
-});
-
-    document.getElementById("yr").textContent = new Date().getFullYear();
-  </script>
+}
+function step(dt, tilt, d, W, room, deep) {
+  for (const p of plates) {
+    if (p.held) { p.vx += (cap((p.tx - p.x) / dt, 1100) - p.vx) * .35; p.vy += (cap((p.ty - p.y) / dt, 1100) - p.vy) * .35; p.x = p.tx; p.y = p.ty; continue; }
+    p.vy = Math.min(900, p.vy + 1500 * dt); if (p.on) p.vx += (tilt * (34 + p.n * 7) - p.vx * .7) * dt;
+    p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vx * dt / d * 114.6; const mid = p.x + d / 2;
+    p.on = mid > 0 && mid < W && p.y >= 0 && p.y < 30 && p.vy >= 0; if (p.on) { p.y = 0; p.vy = p.vy > 130 ? -p.vy * .35 : 0; if (Math.abs(p.vx) < 25) p.free = false; }
+    if (!p.free && p.y <= 0 && (p.x < 0 || p.x > room)) { const to = p.x < 0 ? 0 : room; if ((p.x - to) * p.vx > 0) p.vx *= -.3; p.x += (to - p.x) * .2; }
+    if (p.y > deep) { smoke(p.x, p.y, d); Object.assign(p, { x: room * (.15 + Math.random() * .7), y: -d * 1.9, vx: 0, vy: 0, free: false }); smoke(p.x, p.y, d); }
+  }
+  for (let n = 0; n < 3; n++) for (let m = n + 1; m < 3; m++) {
+    const a = plates[n], b = plates[m], dx = b.x - a.x || .1, dy = b.y - a.y, gap = Math.hypot(dx, dy); if (gap >= d) continue;
+    const ux = dx / gap, uy = dy / gap, hit = (a.vx - b.vx) * ux + (a.vy - b.vy) * uy, ka = a.held ? 0 : b.held ? 1 : .5, kb = 1 - ka;
+    if (a.held && b.held) continue;
+    a.x -= ux * (d - gap) * ka; a.y -= uy * (d - gap) * ka; b.x += ux * (d - gap) * kb; b.y += uy * (d - gap) * kb;
+    if (hit > 0) { a.vx -= hit * 1.4 * ka * ux; a.vy -= hit * 1.4 * ka * uy; b.vx += hit * 1.4 * kb * ux; b.vy += hit * 1.4 * kb * uy; if (hit > 140 && (a.free || b.free || a.held || b.held)) a.free = b.free = true; }
+  }
+}
+function roll(tilt, t) {
+  const d = plates[0].el.offsetWidth, W = me.clientWidth, room = W - d, dt = Math.min(.04, Math.max(.001, t - before)) / 2; before = t;
+  if (wide !== room) { wide = room; plates.forEach((p, n) => Object.assign(p, { x: room * n / 2, y: 0, vx: 0, vy: 0, free: false })); }
+  step(dt, tilt, d, W, room, me.clientHeight + d); step(dt, tilt, d, W, room, me.clientHeight + d);
+  for (const p of plates) { p.el.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px)`; p.rim.style.transform = `rotate(${p.r.toFixed(1)}deg)`; }
+}
+for (const p of plates) {
+  let sx, sy, ox, oy, far;
+  p.el.addEventListener('pointerdown', (e) => { if (calm.matches) return; p.el.setPointerCapture(e.pointerId); sx = e.clientX; sy = e.clientY; ox = p.x; oy = p.y; far = 0; Object.assign(p, { held: true, on: false, tx: ox, ty: oy, vx: 0, vy: 0 }); });
+  p.el.addEventListener('pointermove', (e) => { if (!p.held) return; p.tx = ox + e.clientX - sx; p.ty = oy + e.clientY - sy; far = Math.max(far, Math.hypot(e.clientX - sx, e.clientY - sy)); });
+  const drop = () => { if (!p.held) return; p.held = false; if (far < 6) { p.vx = 0; p.vy = -330; } else p.free = true; };
+  p.el.addEventListener('pointerup', drop); p.el.addEventListener('pointercancel', drop);
+}
+function hero(t) {
+  const g = lake.getContext('2d'), W = lake.clientWidth, H = lake.clientHeight, n = near.getContext('2d'), top = 12;
+  g.clearRect(0, 0, W, H); n.clearRect(0, 0, W, H); g.fillStyle = '#a5ecea'; g.fillRect(0, top, W, H);
+  // the skyline upside down in the water, cut in thin slices that slide side to side
+  if (city.complete && city.naturalWidth) {
+    const k = city.naturalWidth / city.clientWidth, L = city.offsetLeft, high = city.clientHeight, sq = 2.6; g.globalAlpha = .5;
+    for (let y = 0; y < H * .62; y += 3) { const from = high - 12 - y * sq; if (from < 0) break; g.drawImage(city, 0, from * k, city.naturalWidth, 3 * sq * k, L + Math.sin(y * .32 + t * 1.9) * (1 + y * .07), top + y, city.clientWidth, 3.4); }
+    g.globalAlpha = 1;
+  }
+  g.strokeStyle = '#0f3a42'; g.lineWidth = 2.4; g.beginPath(); g.moveTo(0, top); g.lineTo(W, top); g.stroke();
+  g.globalAlpha = .82; wave(g, waves[0], W, H, t); g.globalAlpha = 1; wave(g, waves[1], W, H, t); wave(n, waves[2], W, H, t);
+  // the photo floats on the lake, and the island ferry crosses in front of it, then comes round again
+  const slope = (w, x, d) => Math.atan2(level(w, x + d, t, H) - level(w, x - d, t, H), d * 2) * 57;
+  const mx = me.offsetLeft + me.clientWidth / 2, tilt = slope(waves[1], mx, 90) * .6; me.style.transform = `translateY(${((level(waves[1], mx, t, H) - waves[1].base * H) * .9).toFixed(1)}px) rotate(${tilt.toFixed(2)}deg)`;
+  roll(tilt, t);
+  const fw = ferry.clientWidth, x = ((t * 17 + W * .2) % (W + fw * 2)) - fw; ferry.style.transform = `translate(${x.toFixed(1)}px, ${(level(waves[1], x + fw / 2, t, H) - H + fw * .22).toFixed(1)}px) rotate(${(slope(waves[1], x + fw / 2, fw * .3) * .5).toFixed(2)}deg)`;
+}
+function foot(t) { const g = shore.getContext('2d'), W = shore.clientWidth, H = shore.clientHeight; g.clearRect(0, 0, W, H); for (const w of waves) wave(g, { ...w, base: w.base - .22 }, W, H, t); }
+const draw = (t) => { if (seen.has(lake)) hero(t); if (seen.has(shore)) foot(t); };
+function loop(ms) {
+  draw(ms / 1000); if (!calm.matches) requestAnimationFrame(loop);
+}
+const fit = () => { [lake, near, shore].forEach(size); if (calm.matches) { seen = new Set([lake, shore]); draw(1); } };
+const watch = new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)))); watch.observe(lake); watch.observe(shore);
+addEventListener('resize', fit); city.addEventListener('load', fit); fit(); requestAnimationFrame(loop);
+}
+</script>
 </body>
 </html>
