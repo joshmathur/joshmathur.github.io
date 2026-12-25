@@ -38,7 +38,7 @@ a{color:inherit;font-weight:700;text-decoration:underline;text-decoration-color:
 #top{position:relative;height:max(740px,min(100vh,920px));height:max(740px,min(100svh,920px));overflow:hidden;overflow:clip;background:linear-gradient(#fff 50%,#e2f9f5)}
 nav{display:flex;gap:30px;padding-top:26px;font-size:25px;line-height:1}nav a{text-decoration:none}
 .intro{position:relative;z-index:2;width:512px;max-width:100%;margin-top:clamp(26px,calc(50svh - 354px),84px)}
-h1 small{display:block;font-size:.42em;letter-spacing:0;margin-bottom:.22em}h1 em{font-style:italic}h1 span{display:flex;align-items:center;gap:20px}h1{white-space:nowrap;font-size:84px;line-height:.9;letter-spacing:-2px}h1 img{height:.86em;width:auto;flex:none}
+h1 small{display:block;font-size:.42em;letter-spacing:0;margin-bottom:.22em}h1 em{font-style:italic}h1 i{display:inline-block;white-space:pre}h1 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}h1 span{display:flex;align-items:center;gap:20px}h1{white-space:nowrap;font-size:84px;line-height:.9;letter-spacing:-2px}h1 img{height:.86em;width:auto;flex:none}
 .intro p{font-size:21px;line-height:1.55;margin-top:17px}mark{color:inherit}mark,article b{background:linear-gradient(transparent 60%,var(--mark) 60%)}.intro mark{font-weight:800}
 .intro .go{margin-top:18px}
 #city{position:absolute;left:50%;bottom:158px;width:1680px;margin-left:-928px;max-width:none;pointer-events:none}
@@ -178,11 +178,19 @@ function hero(t) {
   const fw = ferry.clientWidth, x = ((t * 17 + W * .2) % (W + fw * 2)) - fw; ferry.style.transform = `translate(${x.toFixed(1)}px, ${(level(waves[1], x + fw / 2, t, H) - H + fw * .22).toFixed(1)}px) rotate(${(slope(waves[1], x + fw / 2, fw * .3) * .5).toFixed(2)}deg)`;
 }
 function foot(t) { const g = shore.getContext('2d'), W = shore.clientWidth, H = shore.clientHeight; g.clearRect(0, 0, W, H); for (const w of waves) wave(g, { ...w, base: w.base - .22 }, W, H, t); }
+// the name rides the same wave as the lake, a letter at a time, with the shield on the end
+const em = $('h1 em'), word = em.textContent; let letters = [];
+if (!calm.matches) { em.innerHTML = `<span class="sr">${word}</span>` + [...word].map((c) => `<i aria-hidden="true">${c}</i>`).join(''); letters = [...em.querySelectorAll('i'), $('h1 img')]; }
+let spots = []; const measure = () => { spots = letters.map((l) => l.offsetLeft + l.offsetWidth / 2); };
+function flow(t) {
+  const w = waves[1], at = (x) => (level(w, x, t * 2.2, 100) - w.base * 100) * .62;
+  letters.forEach((l, n) => { const x = spots[n]; l.style.transform = `translateY(${at(x).toFixed(2)}px) rotate(${(Math.atan2(at(x + 20) - at(x - 20), 40) * 40).toFixed(2)}deg)`; });
+}
 const draw = (t) => { if (seen.has(lake)) hero(t); if (seen.has(shore)) foot(t); };
 function loop(ms) {
-  draw(ms / 1000); if (!calm.matches) requestAnimationFrame(loop);
+  draw(ms / 1000); if (scrollY < 700) flow(ms / 1000); if (!calm.matches) requestAnimationFrame(loop);
 }
-const fit = () => { [lake, near, shore].forEach(size); if (calm.matches) { seen = new Set([lake, shore]); draw(1); } };
+const fit = () => { [lake, near, shore].forEach(size); measure(); if (calm.matches) { seen = new Set([lake, shore]); draw(1); } };
 const watch = new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)))); watch.observe(lake); watch.observe(shore);
 // click a photo to open it big with a line about it. click anywhere, or press Escape, to close
 const big = $('#big'), pic = big.querySelector('img');
@@ -191,7 +199,7 @@ for (const b of document.querySelectorAll('.pic')) b.addEventListener('click', (
   const w = from.naturalWidth, h = from.naturalHeight, k = w < 700 ? 1.5 : 1; pic.style.width = w ? `min(92vw, ${Math.round(w * k)}px, ${(76 * w / h).toFixed(1)}vh)` : ''; big.showModal();
 });
 big.addEventListener('click', () => big.close());
-addEventListener('resize', fit); city.addEventListener('load', fit); fit(); requestAnimationFrame(loop);
+addEventListener('resize', fit); city.addEventListener('load', fit); fit(); document.fonts.ready.then(measure); requestAnimationFrame(loop);
 }
 </script>
 </body>
