@@ -15,6 +15,10 @@
 <meta property="og:image:alt" content="A hand-drawn fish stall on a Greek beach under a sign reading Josh Mathur, with Josh on a cloud above a temple and a ship at the dock">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Josh Mathur, Management Engineering at Waterloo. I build AI products.">
+<script>
+// the boat trip is laptop only: too heavy for phones and tablets
+if (!matchMedia('(hover: hover) and (pointer: fine)').matches) document.documentElement.classList.add('nosail');
+</script>
 <style>
 @font-face{font-family:Londrina;font-weight:400;src:url(fonts/londrina-solid-latin-400-normal.woff2);font-display:swap}
 @font-face{font-family:Londrina;font-weight:900;src:url(fonts/londrina-solid-latin-900-normal.woff2);font-display:swap}
@@ -206,6 +210,7 @@ dialog.closing::backdrop{opacity:0;transition:opacity .35s}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(max-width:640px){.two{grid-template-columns:1fr;gap:12px}.side>img{max-height:130px}.sheet{padding:18px 4px 14px}.roll{margin:0 -8px}html,body{font-size:18px}.lead{font-size:21px}}
 /* ---------- phones ---------- */
+.nosail :is(#ride,#yard,#comic){display:none!important}
 #pan{display:none}
 .small button,.small a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .small #sound{right:12px;top:max(12px,env(safe-area-inset-top));padding:0 10px}.small #sound span{display:none}.small #sound{min-width:44px;justify-content:center}
@@ -378,6 +383,9 @@ const cards = {
   temple: { name: 'You found the temple', lead: 'Parthenon Column Analyzer',
     text: 'A web app that models classical Greek columns as truncated cones to work out volume, mass and moments of inertia. It supports three materials, starts with the Parthenon\u2019s original dimensions (447 BC), and was the companion tool to my Parthenon paper.',
     made: 'Python, Django, HTML/CSS/JS', links: [['Code', 'https://github.com/joshmathur/Classical-Column-Calculator']] },
+  sail: { art: 'boat', name: 'Set sail on a laptop', lead: 'This trip is too big for this screen.',
+    text: 'The boat takes you to six islands, each with a story about me: how I started coding, what I\u2019ve built, and what didn\u2019t work out. Open this site on a laptop to take the trip.',
+    links: [['Email myself the link', 'mailto:?subject=Josh%20Mathur&body=https%3A%2F%2Fjoshmathur.github.io%2F']] },
 };
 const jobs = [
   { role: 'Founding Engineer', at: 'FschoolAI', when: 'Jul 2026 to Sep 2026',
@@ -642,13 +650,16 @@ async function ready(img) {
 let shipArt = null;
 const shipReady = () => shipArt || (shipArt = Promise.all($$('#deck img, #point img').map(ready)));
 async function packForTrip() {
+  if (document.documentElement.classList.contains('nosail')) return;
   await shipReady();
   const rest = $$('#ride img, #yard img').filter((i) => !i.closest('#deck, #point')); rest.push(...[1, 2, 3].map((n) => Object.assign(new Image(), { src: `art/pan${n}.webp` })));
   await Promise.all([0, 1, 2, 3].map(async () => { while (rest.length) await ready(rest.shift()); }));
 }
 if (document.readyState === 'complete') packForTrip(); else addEventListener('load', packForTrip);
 
+const nosail = document.documentElement.classList.contains('nosail');
 async function board() {
+  if (nosail) return show('sail');
   if (where !== 'shore' || rolling) return;
   const mine = ++trip;
   $$('.cube').forEach((c) => { c.style.opacity = 0; });
