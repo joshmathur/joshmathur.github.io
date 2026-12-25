@@ -4,6 +4,16 @@
 <meta charset="utf-8">
 <title>Josh Mathur</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="canonical" href="https://joshmathur.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://joshmathur.github.io/">
+<meta property="og:title" content="Josh Mathur">
+<meta property="og:description" content="Management Engineering at Waterloo. I build AI products.">
+<meta property="og:image" content="https://joshmathur.github.io/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A hand-drawn fish stall on a Greek beach under a sign reading Josh Mathur, with Josh on a cloud above a temple and a ship at the dock">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Josh Mathur, Management Engineering at Waterloo. I build AI products.">
 <style>
 @font-face{font-family:Londrina;font-weight:400;src:url(fonts/londrina-solid-latin-400-normal.woff2);font-display:swap}
@@ -106,8 +116,9 @@ a{color:var(--red)}
 /* photos: a print pinned to the scroll */
 .photo{display:block;background:#fffaf0;border:3px solid var(--ink);padding:8px 8px 22px;margin-top:14px;transform:rotate(-1.6deg);box-shadow:4px 6px 0 rgb(27 21 18/.35);transition:transform .2s}
 .photo:hover{transform:rotate(0) scale(1.04)}.photo img{position:static!important;display:block;width:230px;height:150px;object-fit:cover}
-#me{position:absolute;left:952px;top:13px;width:234px;height:180px;pointer-events:none;animation:hover 7s ease-in-out infinite}#me img{width:100%;height:100%}
-@keyframes hover{0%,100%{transform:translate(-9px,3px) rotate(-.8deg)}50%{transform:translate(9px,-9px) rotate(.8deg)}}
+#me{position:absolute;left:952px;top:13px;width:234px;height:180px;pointer-events:none;transition:transform 2.6s ease-in-out}#me img{width:100%;height:100%;animation:hover 15s ease-in-out infinite}
+#me.aside{transform:translateX(185px);transition-duration:1.5s}
+@keyframes hover{0%,100%{transform:translate(-6px,3px) rotate(-1deg)}28%{transform:translate(16px,-9px) rotate(.8deg)}55%{transform:translate(34px,3px) rotate(1.4deg)}78%{transform:translate(12px,-6px) rotate(-.4deg)}}
 .flat #me{top:42px;left:966px;width:206px;height:158px}
 .tall #me{left:210px;top:-86px;width:206px;height:158px}
 #log .photo{float:right;margin:0 -4px 8px 16px;transform:rotate(2.5deg)}#log .photo img{width:178px;height:128px}#log #tale::after{content:'';display:block;clear:both}
@@ -562,9 +573,10 @@ const gods = [
   } },
 ];
 let turn = 0, out = false, nextGod = 6000;
-function summon() {
+async function summon() {
   if (out || where !== 'shore' || calm.matches) return;
   out = true;
+  if (!tall) { $('#me').classList.add('aside'); await wait(1150); }   // Josh's cloud makes room first
   const g = gods[turn++ % gods.length], el = $('#' + g.id), low = 82, y = (v, r = 0) => `translateY(${v}px) rotate(${r}deg)`;
   el.style.visibility = 'visible';
   const a = el.animate([
@@ -572,7 +584,7 @@ function summon() {
     { transform: y(g.up + 1, -4), offset: .4, easing: 'ease-in-out' }, { transform: y(g.up, 4), offset: .62, easing: 'ease-in-out' },
     { transform: y(g.up), offset: .82, easing: 'cubic-bezier(.6,0,.9,.5)' }, { transform: y(low) }], { duration: 6400 });
   setTimeout(() => g.does(), 1700);
-  a.onfinish = () => { el.style.visibility = ''; out = false; nextGod = performance.now() + 15000 + Math.random() * 8000; };
+  a.onfinish = () => { $('#me').classList.remove('aside'); el.style.visibility = ''; out = false; nextGod = performance.now() + 15000 + Math.random() * 8000; };
 }
 $('#temple').addEventListener('mouseenter', summon);
 
